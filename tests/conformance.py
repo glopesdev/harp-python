@@ -14,7 +14,6 @@ from harp.device.core import OperationControl, OperationControlPayload, WhoAmI
 from harp.device.schema import (
     DeviceModule,
     DeviceModuleLike,
-    DescribedDeviceModuleLike,
     create_device_module,
 )
 from harp.protocol import (
@@ -37,14 +36,8 @@ def schema_built_registers(yml: str) -> None:
     assert_type(behavior.REGISTER_MAP, dict[int, type[RegisterBase[Any]]])
     assert_type(behavior.WHO_AM_I, int)
     assert_type(behavior.DEVICE_METADATA, str)
-    described: DescribedDeviceModuleLike = behavior
-    assert_type(described.DEVICE_METADATA, str)
-
-
-def device_metadata_narrows(module: DeviceModuleLike) -> None:
-    """A device module narrows to one carrying its schema, which then reads as str."""
-    if isinstance(module, DescribedDeviceModuleLike):
-        assert_type(module.DEVICE_METADATA, str)
+    contract: DeviceModuleLike = behavior
+    assert_type(contract.DEVICE_METADATA, str)
 
 
 def statically_declared_registers(device: Device) -> None:
@@ -149,6 +142,7 @@ def open_device_prefers_the_subclass_overload() -> None:
     class Hybrid(Device[None]):
         DEVICE_NAME: ClassVar[str] = "Hybrid"
         WHO_AM_I: ClassVar[int] = 1216
+        DEVICE_METADATA: ClassVar[str] = ""
         REGISTER_MAP: ClassVar[dict[int, type[RegisterBase[Any]]]] = {}
 
     device = open_device(Hybrid, port="COM3")
